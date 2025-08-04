@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday Bint e Hawa</title>
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle, #000000, #1a1a1a);
+      overflow: hidden;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .message, .submessage {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .message {
+      top: 30%;
+      font-size: 3em;
+      font-weight: bold;
+      background: linear-gradient(90deg, #ff0080, #ff8c00, #40e0d0, #ff0080);
+      background-size: 400% 400%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glow 2s ease-in-out infinite, fadeIn 3s ease-in-out forwards;
+      text-shadow: 0 0 20px rgba(255,255,255,0.4);
+    }
+
+    .submessage {
+      top: 45%;
+      font-size: 1.7em;
+      color: #fff;
+      opacity: 0;
+      animation: fadeIn 3s ease-in-out forwards;
+      animation-delay: 3s;
+      text-shadow: 0 0 10px #ff69b4;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes glow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .floating {
+      position: absolute;
+      bottom: -20px;
+      font-size: 1.5em;
+      animation: float 10s linear infinite;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-100vh); opacity: 0; }
+    }
+
+    /* Tap to Start overlay */
+    #start-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      color: #fff;
+      z-index: 999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2em;
+      flex-direction: column;
+    }
+
+    #start-button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 1em;
+      background: #ff69b4;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #ff69b4;
+    }
+  </style>
+</head>
+<body>
+  <div id="start-screen">
+    🎂 Tap to Start the Birthday Surprise 🎉
+    <button id="start-button">Start</button>
+  </div>
+
+  <canvas id="fireworks"></canvas>
+  <div class="message">🎂 Happy Birthday Bint e Hawa 🎂</div>
+  <div class="submessage">May your day be filled with joy, laughter, and love! 💖</div>
+
+  <!-- Floating emojis -->
+  <script>
+    const emojis = ["🎉", "💖", "🎂", "✨", "🌟", "🎈"];
+    for (let i = 0; i < 40; i++) {
+      const emoji = document.createElement("div");
+      emoji.className = "floating";
+      emoji.style.left = Math.random() * 100 + "vw";
+      emoji.style.animationDuration = (6 + Math.random() * 5) + "s";
+      emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+      document.body.appendChild(emoji);
+    }
+  </script>
+
+<audio id="birthday-audio" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-happyrock.mp3" type="audio/mpeg">
+</audio>
+  <!-- Fireworks -->
+  <script>
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    const particles = [];
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    class Particle {
+      constructor() {
+        this.x = w / 2;
+        this.y = h;
+        this.radius = random(2, 4);
+        this.color = `hsl(${random(0, 360)}, 100%, 60%)`;
+        this.speed = random(2, 8);
+        this.angle = random(0, 2 * Math.PI);
+        this.life = 100;
+        this.alpha = 1;
+      }
+
+      update() {
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed;
+        this.life--;
+        this.alpha = this.life / 100;
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, 2 * Math.PI);
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = this.alpha;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function launchFirework() {
+      for (let i = 0; i < 100; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animate() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.update();
+        p.draw();
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Start button click
+    document.getElementById('start-button').addEventListener('click', () => {
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('birthday-audio').play();
+      animate();
+      setInterval(launchFirework, 1200);
+    });
+  </script>
+</body>
+</html>
